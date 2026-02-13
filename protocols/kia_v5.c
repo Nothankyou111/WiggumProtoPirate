@@ -53,6 +53,7 @@ static uint64_t bit_reverse_64(uint64_t input) {
 // CRC CALCULATION
 // =============================================================================
 
+#ifdef ENABLE_EMULATE_FEATURE
 static uint8_t kia_v5_calculate_crc(uint64_t yek) {
     uint8_t crc = 0;
     for(int i = 0; i < 16; i++) {
@@ -60,6 +61,7 @@ static uint8_t kia_v5_calculate_crc(uint64_t yek) {
     }
     return crc & 0x07;
 }
+#endif
 
 // =============================================================================
 // DECRYPTION
@@ -277,11 +279,8 @@ const SubGhzProtocol subghz_protocol_kia_v5 = {
 #define KIA_V5_TOTAL_BURSTS       3
 #define KIA_V5_INTER_BURST_GAP_US 10000
 
-<<<<<<< Updated upstream
 // Static state — persists across encoder alloc/free cycles
 // for the lifetime of the app session
-=======
->>>>>>> Stashed changes
 static uint16_t kia_v5_last_counter = 0;
 static bool kia_v5_counter_loaded = false;
 static bool kia_v5_tx_done = false;
@@ -290,7 +289,7 @@ void* kia_protocol_encoder_v5_alloc(SubGhzEnvironment* environment) {
     UNUSED(environment);
     SubGhzProtocolEncoderKiaV5* instance = malloc(sizeof(SubGhzProtocolEncoderKiaV5));
 
-    instance->base.protocol = &kia_protocol_v5;
+    instance->base.protocol = &subghz_protocol_kia_v5;
     instance->generic.protocol_name = instance->base.protocol->name;
 
     instance->encoder.repeat = 1;
@@ -419,6 +418,7 @@ static void kia_protocol_encoder_v5_get_upload(SubGhzProtocolEncoderKiaV5* insta
             prev_bit = curr_bit;
         }
 
+        // Termination: create a level transition after the last data bit
         KV5_ADD(prev_bit, te_short);
     }
 
@@ -445,10 +445,7 @@ SubGhzProtocolStatus
     instance->encoder.repeat = 1;
 
     do {
-<<<<<<< Updated upstream
-        // Maybe loop happening here?
-=======
->>>>>>> Stashed changes
+        // Maybe loop is from here idk
         if(kia_v5_tx_done) {
             KV5_LOG("TX already completed, blocking re-deserialize");
             break;
@@ -525,10 +522,7 @@ SubGhzProtocolStatus
 
         KV5_LOG("Parsed key: %08lX%08lX", (uint32_t)(key >> 32), (uint32_t)(key & 0xFFFFFFFF));
 
-<<<<<<< Updated upstream
-=======
         // Read serial (always from file — serial doesn't change)
->>>>>>> Stashed changes
         if(!flipper_format_read_uint32(flipper_format, "Serial", &instance->serial, 1)) {
             uint64_t yek = bit_reverse_64(key);
             instance->serial = (uint32_t)((yek >> 32) & 0x0FFFFFFF);
@@ -538,10 +532,7 @@ SubGhzProtocolStatus
         }
         instance->generic.serial = instance->serial;
 
-<<<<<<< Updated upstream
-=======
         // Read button (always from file — button doesn't change)
->>>>>>> Stashed changes
         uint32_t btn_temp;
         if(flipper_format_read_uint32(flipper_format, "Btn", &btn_temp, 1)) {
             instance->button = (uint8_t)btn_temp;
@@ -553,6 +544,8 @@ SubGhzProtocolStatus
         }
         instance->generic.btn = instance->button;
 
+        // Read counter: use static state to persist across encoder
+        // alloc/free cycles within the same app session.
         if(!kia_v5_counter_loaded) {
             uint32_t cnt_temp;
             if(flipper_format_read_uint32(flipper_format, "Cnt", &cnt_temp, 1)) {
@@ -575,10 +568,7 @@ SubGhzProtocolStatus
         instance->counter = (instance->counter + 1) & 0xFFFF;
         instance->generic.cnt = instance->counter;
         kia_v5_last_counter = instance->counter;
-        KV5_LOG(
-            "Counter incremented: 0x%04X -> 0x%04X",
-            old_counter,
-            instance->counter);
+        KV5_LOG("Counter incremented: 0x%04X -> 0x%04X", old_counter, instance->counter);
 
         // Build the signal with new counter
         kia_protocol_encoder_v5_update_data(instance);
@@ -652,7 +642,8 @@ static void kia_v5_add_bit(SubGhzProtocolDecoderKiaV5* instance, bool bit) {
     instance->decoded_data = (instance->decoded_data << 1) | (bit ? 1 : 0);
     instance->bit_count++;
     if(instance->bit_count <= 8 || instance->bit_count == 32 || instance->bit_count == 64) {
-        KV5_LOG("Bit[%d]=%d data=%08lX%08lX",
+        KV5_LOG(
+            "Bit[%d]=%d data=%08lX%08lX",
             instance->bit_count - 1,
             bit ? 1 : 0,
             (uint32_t)(instance->decoded_data >> 32),
@@ -693,7 +684,8 @@ void kia_protocol_decoder_v5_feed(void* context, bool level, uint32_t duration) 
 
     switch(instance->decoder.parser_step) {
     case KiaV5DecoderStepReset:
-        if((level) && (DURATION_DIFF(duration, kia_protocol_v5_const.te_short) < kia_protocol_v5_const.te_delta)) {
+        if((level) && (DURATION_DIFF(duration, kia_protocol_v5_const.te_short) <
+                       kia_protocol_v5_const.te_delta)) {
             instance->decoder.parser_step = KiaV5DecoderStepCheckPreamble;
             instance->decoder.te_last = duration;
             instance->header_count = 1;
@@ -709,7 +701,8 @@ void kia_protocol_decoder_v5_feed(void* context, bool level, uint32_t duration) 
 
     case KiaV5DecoderStepCheckPreamble:
         if(level) {
-            if(DURATION_DIFF(duration, kia_protocol_v5_const.te_long) < kia_protocol_v5_const.te_delta) {
+            if(DURATION_DIFF(duration, kia_protocol_v5_const.te_long) <
+               kia_protocol_v5_const.te_delta) {
                 if(instance->header_count > 40) {
                     instance->decoder.parser_step = KiaV5DecoderStepData;
                     instance->bit_count = 0;
@@ -719,17 +712,28 @@ void kia_protocol_decoder_v5_feed(void* context, bool level, uint32_t duration) 
                 } else {
                     instance->decoder.te_last = duration;
                 }
-            } else if(DURATION_DIFF(duration, kia_protocol_v5_const.te_short) < kia_protocol_v5_const.te_delta) {
+            } else if(
+                DURATION_DIFF(duration, kia_protocol_v5_const.te_short) <
+                kia_protocol_v5_const.te_delta) {
                 instance->decoder.te_last = duration;
             } else {
                 instance->decoder.parser_step = KiaV5DecoderStepReset;
             }
         } else {
-            if((DURATION_DIFF(duration, kia_protocol_v5_const.te_short) < kia_protocol_v5_const.te_delta) && (DURATION_DIFF(instance->decoder.te_last, kia_protocol_v5_const.te_short) < kia_protocol_v5_const.te_delta)) {
+            if((DURATION_DIFF(duration, kia_protocol_v5_const.te_short) <
+                kia_protocol_v5_const.te_delta) &&
+               (DURATION_DIFF(instance->decoder.te_last, kia_protocol_v5_const.te_short) <
+                kia_protocol_v5_const.te_delta)) {
                 instance->header_count++;
-            } else if((DURATION_DIFF(duration, kia_protocol_v5_const.te_long) < kia_protocol_v5_const.te_delta) && (DURATION_DIFF(instance->decoder.te_last, kia_protocol_v5_const.te_short) < kia_protocol_v5_const.te_delta)) {
+            } else if(
+                (DURATION_DIFF(duration, kia_protocol_v5_const.te_long) <
+                 kia_protocol_v5_const.te_delta) &&
+                (DURATION_DIFF(instance->decoder.te_last, kia_protocol_v5_const.te_short) <
+                 kia_protocol_v5_const.te_delta)) {
                 instance->header_count++;
-            } else if(DURATION_DIFF(instance->decoder.te_last, kia_protocol_v5_const.te_long) < kia_protocol_v5_const.te_delta) {
+            } else if(
+                DURATION_DIFF(instance->decoder.te_last, kia_protocol_v5_const.te_long) <
+                kia_protocol_v5_const.te_delta) {
                 instance->header_count++;
             } else {
                 instance->decoder.parser_step = KiaV5DecoderStepReset;
@@ -741,9 +745,12 @@ void kia_protocol_decoder_v5_feed(void* context, bool level, uint32_t duration) 
     case KiaV5DecoderStepData: {
         ManchesterEvent event;
 
-        if(DURATION_DIFF(duration, kia_protocol_v5_const.te_short) < kia_protocol_v5_const.te_delta) {
+        if(DURATION_DIFF(duration, kia_protocol_v5_const.te_short) <
+           kia_protocol_v5_const.te_delta) {
             event = level ? ManchesterEventShortHigh : ManchesterEventShortLow;
-        } else if(DURATION_DIFF(duration, kia_protocol_v5_const.te_long) < kia_protocol_v5_const.te_delta) {
+        } else if(
+            DURATION_DIFF(duration, kia_protocol_v5_const.te_long) <
+            kia_protocol_v5_const.te_delta) {
             event = level ? ManchesterEventLongHigh : ManchesterEventLongLow;
         } else {
             if(instance->bit_count >= kia_protocol_v5_const.min_count_bit_for_found) {
@@ -780,7 +787,9 @@ void kia_protocol_decoder_v5_feed(void* context, bool level, uint32_t duration) 
         }
 
         bool data_bit;
-        if(instance->bit_count <= 66 && manchester_advance(instance->manchester_state, event, &instance->manchester_state, &data_bit)) {
+        if(instance->bit_count <= 66 &&
+           manchester_advance(
+               instance->manchester_state, event, &instance->manchester_state, &data_bit)) {
             kia_v5_add_bit(instance, data_bit);
 
             if(instance->bit_count == 64) {
@@ -812,8 +821,7 @@ SubGhzProtocolStatus kia_protocol_decoder_v5_serialize(
     SubGhzProtocolStatus ret = SubGhzProtocolStatusError;
 
     do {
-        if(!flipper_format_write_uint32(flipper_format, "Frequency", &preset->frequency, 1))
-            break;
+        if(!flipper_format_write_uint32(flipper_format, "Frequency", &preset->frequency, 1)) break;
 
         if(!flipper_format_write_string_cstr(
                flipper_format, "Preset", furi_string_get_cstr(preset->name)))
