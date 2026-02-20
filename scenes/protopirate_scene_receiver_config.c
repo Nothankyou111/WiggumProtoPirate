@@ -12,6 +12,7 @@ enum ProtoPirateSettingIndex {
     ProtoPirateSettingIndexTXPower,
 #endif
     ProtoPirateSettingIndexAutoSave,
+    ProtoPirateSettingIndexDateTimeFilenames,
     ProtoPirateSettingIndexLock,
 };
 
