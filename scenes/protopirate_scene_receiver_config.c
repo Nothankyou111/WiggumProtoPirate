@@ -2,7 +2,9 @@
 #include "../protopirate_app_i.h"
 
 enum ProtoPirateSettingIndex {
+#ifdef BUILD_MAIN_APP
     ProtoPirateSettingIndexCarModel,
+#endif
     ProtoPirateSettingIndexFrequency,
     ProtoPirateSettingIndexHopping,
     ProtoPirateSettingIndexModulation,
@@ -298,7 +300,15 @@ static void
     protopirate_scene_receiver_config_var_list_enter_callback(void* context, uint32_t index) {
     furi_check(context);
     ProtoPirateApp* app = context;
-    if(index == ProtoPirateSettingIndexLock) {
+
+#if BUILD_MAIN_APP
+    if(index == ProtoPirateSettingIndexCarModel) {
+        variable_item_set_current_value_index(app->model_menu, 1);
+        protopirate_scene_receiver_config_set_model(app->model_menu);
+    }
+#endif
+
+    else if(index == ProtoPirateSettingIndexLock) {
         view_dispatcher_send_custom_event(
             app->view_dispatcher, ProtoPirateCustomEventSceneSettingLock);
     }
@@ -311,28 +321,25 @@ void protopirate_scene_receiver_config_on_enter(void* context) {
 
 //Get a Car Model object, and dont forget to shut down on app free!
 #ifdef BUILD_MAIN_APP
-    if(app->car_models_count) {
-        int16_t tmp = -1;
-        if(app->selected_model) {
-            tmp = app->selected_model->last_preset_index;
-            protopirate_model_get_by_index(app, &app->selected_model, app->selected_model->index);
-        } else {
-            protopirate_model_get_by_index(app, &app->selected_model, 0);
-        }
-
-        //Add he car model the list, with the correct selection and text.
-        item = variable_item_list_add(
-            app->variable_item_list,
-            furi_string_get_cstr(app->selected_model->name),
-            0, //Plus NONE
-            protopirate_scene_receiver_config_set_model,
-            app);
-        //variable_item_set_current_value_text(item, "<>");
-
-        //variable_item_set_current_value_index(item, app->selected_model->index);
-        app->selected_model->last_preset_index = tmp;
-        app->model_menu = item;
+    int16_t tmp = -1;
+    if(app->selected_model) {
+        tmp = app->selected_model->last_preset_index;
+        protopirate_model_get_by_index(app, &app->selected_model, app->selected_model->index);
+    } else {
+        protopirate_model_get_by_index(app, &app->selected_model, 0);
     }
+
+    //Add he car model the list, with the correct selection and text.
+    item = variable_item_list_add(
+        app->variable_item_list,
+        furi_string_get_cstr(app->selected_model->name),
+        0, //Plus NONE
+        protopirate_scene_receiver_config_set_model,
+        app);
+
+    //variable_item_set_current_value_in
+    app->selected_model->last_preset_index = tmp;
+    app->model_menu = item;
 #endif
     //Frequency Menu Item.
     item = variable_item_list_add(
