@@ -170,7 +170,7 @@ static void protopirate_scene_receiver_config_set_hopping_running(VariableItem* 
 #ifdef BUILD_MAIN_APP
 static void protopirate_scene_receiver_config_set_model(VariableItem* item) {
     ProtoPirateApp* app = variable_item_get_context(item);
-    uint8_t index = variable_item_get_current_value_index(item);
+    uint8_t direction = variable_item_get_current_value_index(item);
     uint16_t model_index;
 
     //Get current selection
@@ -178,16 +178,20 @@ static void protopirate_scene_receiver_config_set_model(VariableItem* item) {
         (app->selected_model && app->selected_model->index) ? app->selected_model->index : 0;
 
     //Cycle the index.
-    if(index == VariableItemListEventCycleLeft) {
+    switch(direction) {
+    case VariableItemListEventCycleLeft: {
         if(model_index > 0)
             model_index--;
         else
             model_index = app->car_models_count;
-    } else if(index == VariableItemListEventCycleRight) {
+        break;
+    }
+    case VariableItemListEventCycleRight: {
         if(model_index < app->car_models_count)
             model_index++;
         else
             model_index = 0;
+    }
     }
 
     //Get a Car Model object, and dont forget to shut down on app free!
