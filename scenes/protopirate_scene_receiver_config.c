@@ -179,6 +179,10 @@ static void protopirate_scene_receiver_config_set_model(VariableItem* item) {
 
     //Cycle the index.
     switch(direction) {
+    case VariableItemListEventCycleReset: {
+        model_index = 0;
+        break;
+    }
     case VariableItemListEventCycleLeft: {
         if(model_index > 0)
             model_index--;
@@ -309,9 +313,18 @@ static void
     furi_check(context);
     ProtoPirateApp* app = context;
 
-    if(index == ProtoPirateSettingIndexLock) {
+    switch(index) {
+    case ProtoPirateSettingIndexCarModel: {
+        //Reset the Models Menu
+        variable_item_set_current_value_index(app->model_menu, 0);
+        protopirate_scene_receiver_config_set_model(app->model_menu);
+        break;
+    }
+    case ProtoPirateSettingIndexLock: {
         view_dispatcher_send_custom_event(
             app->view_dispatcher, ProtoPirateCustomEventSceneSettingLock);
+        break;
+    }
     }
 }
 #endif
