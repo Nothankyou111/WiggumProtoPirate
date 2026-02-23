@@ -232,13 +232,13 @@ static void protopirate_scene_receiver_config_set_model(VariableItem* item) {
         } else {
             protopirate_preset_init(
                 app,
-                subghz_setting_get_preset_name(app->setting, index),
+                subghz_setting_get_preset_name(app->setting, 0),
                 app->txrx->preset->frequency,
-                subghz_setting_get_preset_data(app->setting, index),
-                subghz_setting_get_preset_data_size(app->setting, index));
+                subghz_setting_get_preset_data(app->setting, 0),
+                subghz_setting_get_preset_data_size(app->setting, 0));
 
             variable_item_set_current_value_text(
-                app->preset_menu, subghz_setting_get_preset_name(app->setting, index));
+                app->preset_menu, subghz_setting_get_preset_name(app->setting, 0));
         }
     } else {
         variable_item_set_current_value_text(app->freq_menu, "Locked");
