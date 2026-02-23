@@ -203,7 +203,6 @@ ProtoPirateApp* protopirate_app_alloc() {
 
     // Mark as not initialized
     app->radio_initialized = false;
-
     if(!protopirate_radio_init(app)) {
         FURI_LOG_E(TAG, "Failed to initialize radio!");
         notification_message(app->notifications, &sequence_error);
@@ -214,6 +213,11 @@ ProtoPirateApp* protopirate_app_alloc() {
     FURI_LOG_D(TAG, "Initial state: radio_initialized=%d", app->radio_initialized);
     LOG_HEAP("App alloc complete (radio deferred)");
 
+#ifdef BUILD_MAIN_APP
+    //Grab selected car model.
+    if(settings.car_model_index)
+        protopirate_model_get_by_index(app, &app->selected_model, settings.car_model_index);
+#endif
     return app;
 }
 
@@ -432,6 +436,9 @@ void protopirate_app_free(ProtoPirateApp* app) {
     settings.option_flags = app->option_flags;
     settings.tx_power = app->tx_power;
     settings.hopping_enabled = (app->txrx->hopper_state != ProtoPirateHopperStateOFF);
+#ifdef BUILD_MAIN_APP
+    settings.car_model_index = (app->selected_model) ? app->selected_model->index : 0;
+#endif
 
     // Find current preset index
     settings.preset_index = 0;
