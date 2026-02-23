@@ -178,12 +178,12 @@ static void protopirate_scene_receiver_config_set_model(VariableItem* item) {
         (app->selected_model && app->selected_model->index) ? app->selected_model->index : 0;
 
     //Cycle the index.
-    if(index == 255) {
+    if(index == VariableItemListEventCycleLeft) {
         if(model_index > 0)
             model_index--;
         else
             model_index = app->car_models_count;
-    } else if(index == 1) {
+    } else if(index == VariableItemListEventCycleRight) {
         if(model_index < app->car_models_count)
             model_index++;
         else
