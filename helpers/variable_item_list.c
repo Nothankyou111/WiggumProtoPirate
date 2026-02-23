@@ -167,7 +167,7 @@ static void variable_item_list_draw_callback(Canvas* canvas, void* _model) {
     }
 }
 
-void variable_item_list_set_selected_item(VariableItemList* variable_item_list, uint8_t index) {
+/* void variable_item_list_set_selected_item(VariableItemList* variable_item_list, uint8_t index) {
     furi_check(variable_item_list);
     with_view_model(
         variable_item_list->view,
@@ -198,17 +198,17 @@ void variable_item_list_set_selected_item(VariableItemList* variable_item_list, 
             }
         },
         true);
-}
+}*/
 
-uint8_t variable_item_list_get_selected_item_index(VariableItemList* variable_item_list) {
+/* uint8_t variable_item_list_get_selected_item_index(VariableItemList* variable_item_list) {
     furi_check(variable_item_list);
     VariableItemListModel* model = view_get_model(variable_item_list->view);
     uint8_t idx = model->position;
     view_commit_model(variable_item_list->view, false);
     return idx;
-}
+}*/
 
-void variable_item_list_set_header(VariableItemList* variable_item_list, const char* header) {
+/* void variable_item_list_set_header(VariableItemList* variable_item_list, const char* header) {
     furi_check(variable_item_list);
 
     with_view_model(
@@ -222,7 +222,7 @@ void variable_item_list_set_header(VariableItemList* variable_item_list, const c
             }
         },
         true);
-}
+}*/
 
 static bool variable_item_list_input_callback(InputEvent* event, void* context) {
     VariableItemList* variable_item_list = context;
@@ -508,7 +508,7 @@ void variable_item_list_free(VariableItemList* variable_item_list) {
     free(variable_item_list);
 }
 
-void variable_item_list_reset(VariableItemList* variable_item_list) {
+/*void variable_item_list_reset(VariableItemList* variable_item_list) {
     furi_check(variable_item_list);
 
     with_view_model(
@@ -526,7 +526,7 @@ void variable_item_list_reset(VariableItemList* variable_item_list) {
             furi_string_reset(model->header);
         },
         false);
-}
+}*/
 
 View* variable_item_list_get_view(VariableItemList* variable_item_list) {
     furi_check(variable_item_list);
@@ -600,10 +600,10 @@ void variable_item_set_current_value_index(VariableItem* item, uint8_t current_v
     item->current_value_index = current_value_index;
 }
 
-void variable_item_set_values_count(VariableItem* item, uint8_t values_count) {
+/*void variable_item_set_values_count(VariableItem* item, uint8_t values_count) {
     furi_check(item);
     item->values_count = values_count;
-}
+}*/
 
 void variable_item_set_item_label(VariableItem* item, const char* label) {
     furi_check(item);
