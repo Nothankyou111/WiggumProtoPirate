@@ -5,7 +5,7 @@
 #include <assets_icons.h>
 #include <m-array.h>
 #include <stdint.h>
-#include <momentum/settings.h>
+//#include <momentum/settings.h>
 
 struct VariableItem {
     FuriString* label;
@@ -125,15 +125,14 @@ static void variable_item_list_draw_callback(Canvas* canvas, void* _model) {
                     canvas_draw_str(canvas, value_pos_x, item_text_y, "<");
                 }
 
-                elements_scrollable_text_line_centered(
+                elements_scrollable_text_line(
                     canvas,
-                    (115 + value_pos_x) / 2 + 1,
+                    value_pos_x + 6,
                     item_text_y,
-                    37,
+                    109 - (value_pos_x),
                     item->current_value_text,
                     scroll_counter,
-                    false,
-                    true);
+                    false);
 
                 if(item->current_value_index < (item->values_count - 1)) {
                     canvas_draw_str(canvas, 115, item_text_y, ">");
@@ -147,9 +146,9 @@ static void variable_item_list_draw_callback(Canvas* canvas, void* _model) {
     elements_scrollbar(canvas, model->position, VariableItemArray_size(model->items));
 
     if(model->locked_message_visible) {
-        if(momentum_settings.popup_overlay) {
-            canvas_draw_overlay(canvas);
-        }
+        //if(momentum_settings.popup_overlay) {
+        //    canvas_draw_overlay(canvas);
+        //}
         canvas_set_color(canvas, ColorWhite);
         canvas_draw_box(canvas, 8, 10, 110, 48);
         canvas_set_color(canvas, ColorBlack);
