@@ -305,13 +305,7 @@ static void
     furi_check(context);
     ProtoPirateApp* app = context;
 
-#if BUILD_MAIN_APP
-    if(index == ProtoPirateSettingIndexCarModel) {
-        variable_item_set_current_value_index(app->model_menu, 1);
-        protopirate_scene_receiver_config_set_model(app->model_menu);
-    } else
-#endif
-        if(index == ProtoPirateSettingIndexLock) {
+    if(index == ProtoPirateSettingIndexLock) {
         view_dispatcher_send_custom_event(
             app->view_dispatcher, ProtoPirateCustomEventSceneSettingLock);
     }
